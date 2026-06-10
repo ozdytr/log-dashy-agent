@@ -1,0 +1,48 @@
+# Coolify → Create Resource → Docker Compose
+# Paste this into Coolify's compose editor (or point Coolify at this git repo).
+#
+# Coolify "magic" variables used here:
+#   SERVICE_FQDN_AGENT_8787  → the 8787 is the container's INTERNAL port, not a published one.
+#                              Coolify generates a domain; its Traefik exposes it EXTERNALLY on
+#                              443 (HTTPS) and proxies to 8787 INSIDE. Port 8787 is never
+#                              published on the host (no "ports:" below). Set your own domain in
+#                              the Domains tab, enable SSL (Let's Encrypt) and "Force HTTPS" —
+#                              no Traefik labels needed.
+#   SERVICE_HEX_64_AGENT     → generates a persistent 64-char hex access key, visible under
+#                              Coolify UI → Environment Variables. Paste that value into the
+#                              dashboard's "Access Key" field.
+#
+# NOTE: Coolify routes through its Traefik — do NOT add a "ports:" section.
+# Dashboard: https://github.com/ozdytr/log-dashy
+
+services:
+  agent:
+    image: ozdytr/log-dashy-agent:latest
+    restart: unless-stopped
+    environment:
+      - SERVICE_FQDN_AGENT_8787
+      - ACCESS_KEY=${SERVICE_HEX_64_AGENT}
+      - LOG_PATH=/logs/access.log
+      - PORT=8787
+      - RING=200000
+      - POLL_MS=500
+    volumes:
+      # Traefik / Coolify proxy logs (read-only)
+      - /data/coolify/proxy/logs:/logs:ro
+      # Persists the excluded hosts/endpoints list
+      - logdashy-data:/var/lib/logdashy
+    healthcheck:
+      test:
+        - CMD
+        - wget
+        - '--no-verbose'
+        - '--tries=1'
+        - '--spider'
+        - 'http://localhost:8787/api/health'
+      interval: 2m
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  logdashy-data:

@@ -1,0 +1,6 @@
+logdashy
+logdashy.exe
+*.log
+exclude.json
+Dockerfile
+.dockerignore

@@ -1,0 +1,18 @@
+# binaries
+log-dashy-agent
+log-dashy-agent.exe
+logdashy
+logdashy.exe
+
+# runtime state / local data
+exclude.json
+exclude.*.json
+*.log
+
+# secrets / env
+.env
+
+# editor / os
+.vscode/
+.idea/
+.DS_Store
